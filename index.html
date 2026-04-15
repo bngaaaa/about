@@ -1,1001 +1,685 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ujay & Bunga</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Quicksand:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #fff0f3;
-      --bg-soft: #ffe4e9;
-      --fg: #5c4a4d;
-      --fg-dark: #3d2f32;
-      --accent: #e8a0b5;
-      --accent-deep: #d4829a;
-      --accent-soft: #f5d5de;
-      --accent-glow: rgba(232, 160, 181, 0.4);
-      --card: #ffffff;
-      --border: rgba(232, 160, 181, 0.35);
-      --muted: #8a7275;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: 'Quicksand', sans-serif;
-      background: var(--bg);
-      color: var(--fg);
-      overflow-x: hidden;
-      min-height: 100vh;
-    }
-
-    .font-display { font-family: 'Cormorant Garamond', serif; }
-
-    /* ===== NOISE TEXTURE OVERLAY ===== */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-      opacity: 0.03;
-      pointer-events: none;
-      z-index: 1000;
-    }
-
-    /* ===== FLOATING BACKGROUND SHAPES ===== */
-    .bg-shapes {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-
-    .blob {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(80px);
-      opacity: 0.5;
-      animation: blobFloat 20s ease-in-out infinite;
-    }
-
-    .blob-1 {
-      width: 500px;
-      height: 500px;
-      background: linear-gradient(135deg, rgba(232, 160, 181, 0.3), rgba(244, 187, 203, 0.2));
-      top: -150px;
-      left: -100px;
-      animation-delay: 0s;
-    }
-
-    .blob-2 {
-      width: 400px;
-      height: 400px;
-      background: linear-gradient(135deg, rgba(255, 200, 212, 0.25), rgba(232, 160, 181, 0.15));
-      bottom: -100px;
-      right: -50px;
-      animation-delay: -7s;
-    }
-
-    .blob-3 {
-      width: 300px;
-      height: 300px;
-      background: linear-gradient(135deg, rgba(248, 200, 220, 0.2), rgba(255, 180, 200, 0.1));
-      top: 40%;
-      left: 60%;
-      animation-delay: -14s;
-    }
-
-    @keyframes blobFloat {
-      0%, 100% { transform: translate(0, 0) scale(1); }
-      25% { transform: translate(30px, -40px) scale(1.05); }
-      50% { transform: translate(-20px, 30px) scale(0.95); }
-      75% { transform: translate(40px, 20px) scale(1.02); }
-    }
-
-    /* ===== FLOATING HEARTS ===== */
-    .hearts-container {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      overflow: hidden;
-    }
-
-    .heart {
-      position: absolute;
-      opacity: 0;
-      animation: floatUp linear infinite;
-      will-change: transform;
-    }
-
-    @keyframes floatUp {
-      0% { 
-        transform: translateY(110vh) rotate(0deg) scale(0.5); 
-        opacity: 0; 
-      }
-      5% { opacity: 0.6; }
-      95% { opacity: 0.4; }
-      100% { 
-        transform: translateY(-20vh) rotate(360deg) scale(1); 
-        opacity: 0; 
-      }
-    }
-
-    /* ===== SPARKLE CURSOR ===== */
-    .sparkle {
-      position: fixed;
-      width: 6px;
-      height: 6px;
-      background: var(--accent);
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 9999;
-      animation: sparklePop 0.6s ease-out forwards;
-    }
-
-    @keyframes sparklePop {
-      0% { transform: scale(0) rotate(0deg); opacity: 1; }
-      100% { transform: scale(2.5) rotate(180deg); opacity: 0; }
-    }
-
-    /* ===== HERO SECTION ===== */
-    .hero {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      position: relative;
-      z-index: 2;
-      padding: 2rem;
-    }
-
-    .hero-content {
-      text-align: center;
-      position: relative;
-    }
-
-    .hero-badge {
-      display: inline-block;
-      padding: 0.5rem 1.5rem;
-      background: rgba(255, 255, 255, 0.7);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: 50px;
-      font-size: 0.75rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--accent-deep);
-      margin-bottom: 2rem;
-      opacity: 0;
-      animation: fadeInDown 0.8s ease-out 0.2s forwards;
-    }
-
-    .hero-title {
-      font-size: clamp(4rem, 15vw, 10rem);
-      font-weight: 400;
-      letter-spacing: 0.02em;
-      color: var(--fg-dark);
-      line-height: 0.9;
-      position: relative;
-      opacity: 0;
-      animation: titleReveal 1.2s cubic-bezier(0.23, 1, 0.32, 1) 0.4s forwards;
-    }
-
-    .hero-title .ampersand {
-      font-style: italic;
-      color: var(--accent-deep);
-      display: inline-block;
-      animation: ampersandFloat 3s ease-in-out infinite;
-    }
-
-    @keyframes ampersandFloat {
-      0%, 100% { transform: translateY(0) rotate(-5deg); }
-      50% { transform: translateY(-8px) rotate(5deg); }
-    }
-
-    @keyframes titleReveal {
-      from { 
-        opacity: 0; 
-        transform: translateY(60px) scale(0.95); 
-        filter: blur(10px);
-      }
-      to { 
-        opacity: 1; 
-        transform: translateY(0) scale(1); 
-        filter: blur(0);
-      }
-    }
-
-    @keyframes fadeInDown {
-      from { opacity: 0; transform: translateY(-20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .hero-line {
-      width: 1px;
-      height: 80px;
-      background: linear-gradient(to bottom, var(--accent), transparent);
-      margin: 2.5rem auto;
-      opacity: 0;
-      animation: lineGrow 1s ease-out 1s forwards;
-    }
-
-    @keyframes lineGrow {
-      from { opacity: 0; height: 0; }
-      to { opacity: 1; height: 80px; }
-    }
-
-    .hero-subtitle {
-      font-size: 0.9rem;
-      letter-spacing: 0.35em;
-      text-transform: uppercase;
-      color: var(--muted);
-      opacity: 0;
-      animation: fadeInUp 0.8s ease-out 1.3s forwards;
-    }
-
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .scroll-cue {
-      position: absolute;
-      bottom: 3rem;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.8rem;
-      opacity: 0;
-      animation: fadeInUp 0.8s ease-out 1.8s forwards;
-    }
-
-    .scroll-cue span {
-      font-size: 0.65rem;
-      letter-spacing: 0.25em;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
-    .scroll-mouse {
-      width: 24px;
-      height: 38px;
-      border: 2px solid var(--accent);
-      border-radius: 12px;
-      position: relative;
-    }
-
-    .scroll-mouse::before {
-      content: '';
-      position: absolute;
-      top: 6px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 4px;
-      height: 8px;
-      background: var(--accent);
-      border-radius: 2px;
-      animation: scrollWheel 2s ease-in-out infinite;
-    }
-
-    @keyframes scrollWheel {
-      0%, 100% { transform: translateX(-50%) translateY(0); opacity: 1; }
-      50% { transform: translateX(-50%) translateY(10px); opacity: 0.3; }
-    }
-
-    /* ===== SECTION STYLES ===== */
-    .section {
-      padding: 7rem 1.5rem;
-      position: relative;
-      z-index: 2;
-    }
-
-    .section-header {
-      text-align: center;
-      margin-bottom: 4rem;
-    }
-
-    .section-tag {
-      display: inline-block;
-      font-size: 0.7rem;
-      letter-spacing: 0.3em;
-      text-transform: uppercase;
-      color: var(--accent-deep);
-      margin-bottom: 1rem;
-      opacity: 0;
-      transform: translateY(20px);
-      transition: all 0.6s ease;
-    }
-
-    .section-tag.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .section-title {
-      font-size: clamp(2.5rem, 7vw, 4rem);
-      color: var(--fg-dark);
-      position: relative;
-      opacity: 0;
-      transform: translateY(30px);
-      transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
-    }
-
-    .section-title.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .section-title::after {
-      content: '';
-      display: block;
-      width: 60px;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--accent-deep), transparent);
-      margin: 1.2rem auto 0;
-    }
-
-    /* ===== ABOUT SECTION ===== */
-    .about-section {
-      background: linear-gradient(180deg, transparent, var(--bg-soft) 20%, var(--bg-soft) 80%, transparent);
-    }
-
-    .about-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 3rem;
-      max-width: 900px;
-      margin: 0 auto;
-    }
-
-    .about-card {
-      background: var(--card);
-      border-radius: 28px;
-      padding: 3rem 2.5rem;
-      text-align: center;
-      border: 1px solid var(--border);
-      box-shadow: 
-        0 4px 20px rgba(212, 130, 154, 0.06),
-        0 20px 50px rgba(212, 130, 154, 0.08);
-      position: relative;
-      overflow: hidden;
-      opacity: 0;
-      transform: translateY(60px) scale(0.95);
-      transition: all 0.7s cubic-bezier(0.23, 1, 0.32, 1);
-    }
-
-    .about-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 4px;
-      background: linear-gradient(90deg, var(--accent-soft), var(--accent), var(--accent-soft));
-      transform: scaleX(0);
-      transition: transform 0.5s ease;
-    }
-
-    .about-card.visible {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-
-    .about-card:hover::before {
-      transform: scaleX(1);
-    }
-
-    .about-card:hover {
-      transform: translateY(-15px) scale(1.02);
-      box-shadow: 
-        0 8px 30px rgba(212, 130, 154, 0.1),
-        0 35px 70px rgba(212, 130, 154, 0.15);
-    }
-
-    .about-avatar-wrap {
-      position: relative;
-      display: inline-block;
-      margin-bottom: 2rem;
-    }
-
-    .about-avatar {
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 4px solid var(--accent-soft);
-      transition: all 0.5s ease;
-      position: relative;
-      z-index: 2;
-    }
-
-    .about-avatar-ring {
-      position: absolute;
-      inset: -8px;
-      border: 2px dashed var(--accent);
-      border-radius: 50%;
-      animation: ringRotate 15s linear infinite;
-      opacity: 0;
-      transition: opacity 0.4s ease;
-    }
-
-    .about-card:hover .about-avatar-ring {
-      opacity: 1;
-    }
-
-    @keyframes ringRotate {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    .about-card:hover .about-avatar {
-      transform: scale(1.08);
-      border-color: var(--accent);
-    }
-
-    .about-name {
-      font-size: 2rem;
-      color: var(--fg-dark);
-      margin-bottom: 0.3rem;
-    }
-
-    .about-role {
-      font-size: 0.75rem;
-      color: var(--accent-deep);
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      margin-bottom: 1.5rem;
-      font-weight: 600;
-    }
-
-    .about-desc {
-      font-size: 0.95rem;
-      line-height: 1.9;
-      color: var(--muted);
-    }
-
-    /* ===== ALBUM SECTION ===== */
-    .album-section {
-      padding-bottom: 10rem;
-    }
-
-    .album-wrapper {
-      max-width: 480px;
-      margin: 0 auto;
-    }
-
-    .album-container {
-      position: relative;
-      width: 100%;
-      height: 540px;
-      perspective: 1500px;
-    }
-
-    .album-card {
-      position: absolute;
-      width: 100%;
-      height: 100%;
-      background: var(--card);
-      border-radius: 24px;
-      overflow: hidden;
-      cursor: pointer;
-      box-shadow: 
-        0 15px 40px rgba(61, 47, 50, 0.08),
-        0 5px 15px rgba(61, 47, 50, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
-      transform-style: preserve-3d;
-    }
-
-    .album-card::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.03) 100%);
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .album-card img {
-      width: 100%;
-      height: 82%;
-      object-fit: cover;
-      transition: transform 0.6s ease;
-    }
-
-    .album-card:hover img {
-      transform: scale(1.05);
-    }
-
-    .album-card-content {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 18%;
-      background: var(--card);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 2rem;
-    }
-
-    .album-card-caption {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.3rem;
-      font-style: italic;
-      color: var(--fg-dark);
-      text-align: center;
-    }
-
-    /* Stacked cards positioning */
-    .album-card:nth-child(1) { z-index: 6; transform: translateY(0) scale(1) rotate(0deg); }
-    .album-card:nth-child(2) { z-index: 5; transform: translateY(18px) scale(0.96) rotate(-1deg); opacity: 0.85; }
-    .album-card:nth-child(3) { z-index: 4; transform: translateY(36px) scale(0.92) rotate(1deg); opacity: 0.65; }
-    .album-card:nth-child(4) { z-index: 3; transform: translateY(54px) scale(0.88) rotate(-2deg); opacity: 0.45; }
-    .album-card:nth-child(5) { z-index: 2; transform: translateY(72px) scale(0.84) rotate(2deg); opacity: 0.25; }
-    .album-card:nth-child(6) { z-index: 1; transform: translateY(90px) scale(0.80) rotate(-1deg); opacity: 0.1; }
-
-    .album-card.swiping-left {
-      transform: translateX(130%) rotate(20deg) !important;
-      opacity: 0 !important;
-      pointer-events: none;
-    }
-
-    .album-card.swiping-right {
-      transform: translateX(-130%) rotate(-20deg) !important;
-      opacity: 0 !important;
-      pointer-events: none;
-    }
-
-    /* Album Navigation */
-    .album-nav {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 2rem;
-      margin-top: 3rem;
-    }
-
-    .album-btn {
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      border: none;
-      background: var(--card);
-      color: var(--accent-deep);
-      cursor: pointer;
-      transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 
-        0 4px 15px rgba(212, 130, 154, 0.15),
-        inset 0 0 0 2px var(--accent);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .album-btn::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: var(--accent);
-      transform: scale(0);
-      border-radius: 50%;
-      transition: transform 0.4s ease;
-      z-index: 0;
-    }
-
-    .album-btn svg {
-      position: relative;
-      z-index: 1;
-      transition: all 0.3s ease;
-    }
-
-    .album-btn:hover::before {
-      transform: scale(1);
-    }
-
-    .album-btn:hover svg {
-      color: white;
-      transform: scale(1.1);
-    }
-
-    .album-btn:active {
-      transform: scale(0.92);
-    }
-
-    .album-btn:focus-visible {
-      outline: 3px solid var(--accent-deep);
-      outline-offset: 4px;
-    }
-
-    .album-counter {
-      display: flex;
-      align-items: baseline;
-      gap: 0.3rem;
-    }
-
-    .album-counter .current {
-      font-size: 2rem;
-      font-weight: 600;
-      color: var(--fg-dark);
-      font-family: 'Cormorant Garamond', serif;
-    }
-
-    .album-counter .divider {
-      font-size: 1.2rem;
-      color: var(--accent);
-    }
-
-    .album-counter .total {
-      font-size: 1rem;
-      color: var(--muted);
-    }
-
-    /* ===== FOOTER ===== */
-    .footer {
-      text-align: center;
-      padding: 5rem 1.5rem;
-      background: linear-gradient(180deg, transparent, var(--bg-soft));
-      position: relative;
-      z-index: 2;
-    }
-
-    .footer-heart {
-      display: inline-block;
-      color: var(--accent-deep);
-      position: relative;
-    }
-
-    .footer-heart svg {
-      animation: heartPulse 1.5s ease-in-out infinite;
-    }
-
-    @keyframes heartPulse {
-      0%, 100% { transform: scale(1); }
-      15% { transform: scale(1.25); }
-      30% { transform: scale(1); }
-      45% { transform: scale(1.15); }
-    }
-
-    .footer-quote {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.5rem;
-      font-style: italic;
-      color: var(--fg-dark);
-      margin: 1.5rem auto 0;
-      max-width: 400px;
-      opacity: 0;
-      transform: translateY(20px);
-      transition: all 0.8s ease;
-    }
-
-    .footer-quote.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .footer-text {
-      margin-top: 1.5rem;
-      color: var(--muted);
-      font-size: 0.85rem;
-      letter-spacing: 0.1em;
-    }
-
-    /* ===== RESPONSIVE ===== */
-    @media (max-width: 600px) {
-      .album-container {
-        height: 460px;
-      }
-      .album-wrapper {
-        max-width: 320px;
-      }
-      .about-card {
-        padding: 2.5rem 2rem;
-      }
-      .hero-title {
-        font-size: clamp(3rem, 18vw, 5rem);
-      }
-    }
-
-    /* ===== REDUCED MOTION ===== */
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
-      .heart, .blob { display: none; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HALOCOKO - Premium Ice Cream</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        choco: { 50:'#fdf8f3',100:'#f5ede4',200:'#e8d5c0',300:'#d4a574',400:'#c8956c',500:'#a07550',600:'#8a6544',700:'#6b4d33',800:'#3d2a1a',900:'#231510',950:'#1a0f0a' },
+                        dark: { 50:'#2d1c14',100:'#231510',200:'#1a0f0a',300:'#130a06',400:'#0d0705' }
+                    },
+                    fontFamily: { jakarta:['Plus Jakarta Sans','sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        body::before {
+            content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background-image: radial-gradient(rgba(200,149,108,0.03) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        body > * { position: relative; z-index: 1; }
+
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @keyframes fadeInUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes slideInRight { from{transform:translateX(100%)} to{transform:translateX(0)} }
+        @keyframes slideOutRight { from{transform:translateX(0)} to{transform:translateX(100%)} }
+        @keyframes toastIn { from{opacity:0;transform:translateY(-12px) scale(0.95)} to{opacity:1;transform:translateY(0) scale(1)} }
+        @keyframes toastOut { from{opacity:1;transform:translateY(0) scale(1)} to{opacity:0;transform:translateY(-12px) scale(0.95)} }
+        @keyframes pulse-ring { 0%{transform:scale(1);opacity:1} 100%{transform:scale(1.5);opacity:0} }
+        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+        @keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+
+        .anim-fade-in-up { animation: fadeInUp 0.5s ease-out both; }
+        .cart-enter { animation: slideInRight 0.35s cubic-bezier(0.16,1,0.3,1) forwards; }
+        .cart-exit { animation: slideOutRight 0.3s ease-in forwards; }
+        .toast-in { animation: toastIn 0.3s ease-out forwards; }
+        .toast-out { animation: toastOut 0.25s ease-in forwards; }
+        .float-anim { animation: float 3s ease-in-out infinite; }
+
+        .product-card { transition: all 0.3s ease; }
+        .product-card:hover { transform: translateY(-4px); }
+        .product-card.selected { ring: 2px; }
+
+        .img-placeholder {
+            background: linear-gradient(135deg, #2d1c14 0%, #1a0f0a 50%, #231510 100%);
+            background-size: 200% 200%;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        .hero-glow {
+            position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none;
+        }
+
+        .tab-btn { transition: all 0.25s ease; }
+        .tab-btn.active {
+            background: rgba(200,149,108,0.15);
+            color: #d4a574;
+            border-color: rgba(200,149,108,0.3);
+        }
+
+        .qty-btn {
+            transition: all 0.15s ease;
+        }
+        .qty-btn:active { transform: scale(0.9); }
+
+        .fab-pulse::before {
+            content: ''; position: absolute; inset: 0; border-radius: 50%;
+            background: #c8956c; animation: pulse-ring 1.5s ease-out infinite; z-index: -1;
+        }
+    </style>
 </head>
-<body>
-  <!-- Background Shapes -->
-  <div class="bg-shapes">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
-  </div>
 
-  <!-- Floating Hearts -->
-  <div class="hearts-container" id="heartsContainer"></div>
+<body class="bg-dark-400 text-choco-100 font-jakarta min-h-screen">
 
-  <!-- Hero Section -->
-  <section class="hero">
-    <div class="hero-content">
-      <span class="hero-badge">Our Love Story</span>
-      <h1 class="hero-title font-display">
-        Ujay <span class="ampersand">&</span> Bunga
-      </h1>
-      <div class="hero-line"></div>
-      <p class="hero-subtitle">Since 2024</p>
-    </div>
-    <div class="scroll-cue">
-      <span>Scroll</span>
-      <div class="scroll-mouse"></div>
-    </div>
-  </section>
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 pointer-events-none"></div>
 
-  <!-- About Section -->
-  <section class="section about-section">
-    <div class="section-header">
-      <span class="section-tag">Who We Are</span>
-      <h2 class="section-title font-display">About Us</h2>
-    </div>
-    <div class="about-grid">
-      <div class="about-card" data-reveal>
-        <div class="about-avatar-wrap">
-          <div class="about-avatar-ring"></div>
-          <img src="https://z-cdn-media.chatglm.cn/files/2da44f08-3881-47cb-ab3d-d92bd21291ec.jpg?auth_key=1872744681-0658c7cf51d84a998c7959259548fe5c-0-0657ef9f1451f6ac933ab839e164a743" alt="Ujay" class="about-avatar">
+    <!-- Navbar -->
+    <nav class="fixed top-0 w-full z-50 bg-dark-400/80 backdrop-blur-xl border-b border-choco-800/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
+            <a href="#" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-choco-400 to-choco-600 flex items-center justify-center text-dark-400 font-extrabold text-sm shadow-lg shadow-choco-400/20 group-hover:shadow-choco-400/40 transition-shadow">H</div>
+                <span class="font-bold text-lg text-choco-100 tracking-tight">HALO<span class="text-choco-400">COKO</span></span>
+            </a>
+            <div class="flex items-center gap-4">
+                <a href="#menu" class="hidden sm:block text-sm text-choco-200 hover:text-choco-300 transition-colors">Menu</a>
+                <a href="#tentang" class="hidden sm:block text-sm text-choco-200 hover:text-choco-300 transition-colors">Tentang</a>
+                <button onclick="openCart()" class="relative w-10 h-10 rounded-xl bg-dark-100 border border-choco-800/20 flex items-center justify-center text-choco-300 hover:text-choco-400 hover:border-choco-400/30 transition-all">
+                    <i class="fas fa-shopping-bag text-sm"></i>
+                    <span id="navCartCount" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-choco-400 text-dark-400 text-[10px] font-bold flex items-center justify-center hidden">0</span>
+                </button>
+            </div>
         </div>
-        <h3 class="about-name font-display">Ujay</h3>
-        <p class="about-role">The Guy</p>
-        <p class="about-desc">Pecinta kafe dan fotografer resmi kita. Kalau lagi mood, bisa ajak jalan-jalan kemana aja. Always ready for spontaneous road trips dan late-night drives.</p>
-      </div>
-      <div class="about-card" data-reveal>
-        <div class="about-avatar-wrap">
-          <div class="about-avatar-ring"></div>
-          <img src="https://z-cdn-media.chatglm.cn/files/65932972-5cf6-4c89-8f8b-1a3cb3858c27.jpg?auth_key=1872744681-eb08a3bd1f3e426f804d51fa79b9aaa3-0-b67d20cef192cd15c5c9d5f1988219f5" alt="Bunga" class="about-avatar">
+    </nav>
+
+    <!-- Hero -->
+    <section class="relative min-h-[80vh] flex items-center justify-center overflow-hidden pt-16">
+        <div class="hero-glow w-[400px] h-[400px] bg-choco-400/10 top-[10%] left-[5%]"></div>
+        <div class="hero-glow w-[300px] h-[300px] bg-choco-600/10 bottom-[10%] right-[10%]"></div>
+        <div class="hero-glow w-[200px] h-[200px] bg-choco-300/5 top-[50%] right-[30%]"></div>
+
+        <div class="text-center px-4 max-w-3xl mx-auto">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-choco-400/10 border border-choco-400/20 text-choco-300 text-xs font-semibold tracking-wider uppercase mb-8 anim-fade-in-up">
+                <i class="fas fa-ice-cream text-[10px]"></i>
+                Premium Ice Cream
+            </div>
+            <h1 class="text-5xl sm:text-7xl lg:text-8xl font-extrabold text-choco-50 mb-6 anim-fade-in-up" style="animation-delay:0.1s">
+                HALO<span class="text-transparent bg-clip-text bg-gradient-to-r from-choco-300 via-choco-400 to-choco-500">COKO</span>
+            </h1>
+            <p class="text-choco-200 text-base sm:text-lg lg:text-xl max-w-xl mx-auto mb-10 anim-fade-in-up leading-relaxed" style="animation-delay:0.2s">
+                Es krim premium yang lembut dan nikmat, cocok untuk momen keluarga tercinta
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 anim-fade-in-up" style="animation-delay:0.3s">
+                <a href="#menu" class="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-choco-400 to-choco-500 text-dark-400 rounded-xl font-semibold text-sm hover:shadow-lg hover:shadow-choco-400/25 transition-all hover:-translate-y-0.5">
+                    <i class="fas fa-ice-cream mr-2"></i>Pesan Sekarang
+                </a>
+                <a href="https://wa.me/6289527286569" target="_blank" class="w-full sm:w-auto px-8 py-3.5 bg-dark-100 border border-choco-800/30 text-choco-300 rounded-xl font-semibold text-sm hover:border-choco-400/30 hover:text-choco-400 transition-all">
+                    <i class="fab fa-whatsapp mr-2"></i>Hubungi Kami
+                </a>
+            </div>
+
+            <div class="flex items-center justify-center gap-8 mt-14 anim-fade-in-up" style="animation-delay:0.4s">
+                <div class="text-center">
+                    <p class="text-2xl sm:text-3xl font-bold text-choco-300">23+</p>
+                    <p class="text-xs text-choco-200/60 mt-1">Varian Rasa</p>
+                </div>
+                <div class="w-px h-8 bg-choco-800/30"></div>
+                <div class="text-center">
+                    <p class="text-2xl sm:text-3xl font-bold text-choco-300">5</p>
+                    <p class="text-xs text-choco-200/60 mt-1">Kategori</p>
+                </div>
+                <div class="w-px h-8 bg-choco-800/30"></div>
+                <div class="text-center">
+                    <p class="text-2xl sm:text-3xl font-bold text-choco-300">100%</p>
+                    <p class="text-xs text-choco-200/60 mt-1">Halal & Hygienis</p>
+                </div>
+            </div>
         </div>
-        <h3 class="about-name font-display">Bunga</h3>
-        <p class="about-role">The Girl</p>
-        <p class="about-desc">Si manis dengan kacamata bulat yang bikin suasana jadi lebih cerah. Queen of spontaneous moments dan master of cute poses. The heart of every adventure.</p>
-      </div>
-    </div>
-  </section>
 
-  <!-- Album Section -->
-  <section class="section album-section">
-    <div class="section-header">
-      <span class="section-tag">Memories</span>
-      <h2 class="section-title font-display">Our Moments</h2>
-    </div>
-    <div class="album-wrapper">
-      <div class="album-container" id="albumContainer"></div>
-      <div class="album-nav">
-        <button class="album-btn" id="prevBtn" aria-label="Previous photo">
-          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-        </button>
-        <div class="album-counter">
-          <span class="current" id="currentNum">1</span>
-          <span class="divider">/</span>
-          <span class="total" id="totalNum">6</span>
+        <div class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-dark-400 to-transparent"></div>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="menu" class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
+        <div class="text-center mb-10">
+            <h2 class="text-3xl sm:text-4xl font-bold text-choco-50 mb-3">Menu Kami</h2>
+            <p class="text-choco-200 text-sm sm:text-base max-w-md mx-auto">Pilih varian es krim favoritmu dan atur jumlah pesanan</p>
         </div>
-        <button class="album-btn" id="nextBtn" aria-label="Next photo">
-          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-        </button>
-      </div>
+
+        <!-- Category Tabs -->
+        <div class="flex overflow-x-auto gap-2 mb-8 pb-2 scrollbar-hide -mx-4 px-4 sm:mx-0 sm:px-0" id="categoryTabs"></div>
+
+        <!-- Product Grid -->
+        <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-16">
+            <i class="fas fa-search text-4xl text-choco-800 mb-4"></i>
+            <p class="text-choco-200/60">Tidak ada produk di kategori ini</p>
+        </div>
+    </section>
+
+    <!-- Tentang Section -->
+    <section id="tentang" class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <div class="bg-dark-200 border border-choco-800/20 rounded-2xl sm:rounded-3xl p-6 sm:p-10 lg:p-14">
+            <div class="grid sm:grid-cols-2 gap-8 items-center">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-choco-50 mb-4">Kenapa HALOCOKO?</h2>
+                    <p class="text-choco-200 text-sm leading-relaxed mb-6">
+                        HALOCOKO hadir dengan komitmen menghadirkan es krim berkualitas premium dengan bahan-bahan pilihan terbaik. Setiap varian dibuat dengan resep khusus untuk memberikan pengalaman rasa yang tak terlupakan bagi seluruh keluarga.
+                    </p>
+                    <div class="space-y-3">
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-choco-400/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                <i class="fas fa-leaf text-choco-400 text-xs"></i>
+                            </div>
+                            <div>
+                                <p class="text-choco-100 text-sm font-semibold">Bahan Alami</p>
+                                <p class="text-choco-200/60 text-xs">Tanpa pengawet berbahaya</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-choco-400/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                <i class="fas fa-shield-halved text-choco-400 text-xs"></i>
+                            </div>
+                            <div>
+                                <p class="text-choco-100 text-sm font-semibold">Halal & Aman</p>
+                                <p class="text-choco-200/60 text-xs">Tersertifikasi dan terjamin keamanannya</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-choco-400/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                <i class="fas fa-truck-fast text-choco-400 text-xs"></i>
+                            </div>
+                            <div>
+                                <p class="text-choco-100 text-sm font-semibold">Pemesanan Mudah</p>
+                                <p class="text-choco-200/60 text-xs">Langsung terhubung via WhatsApp</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative">
+                    <div class="aspect-square rounded-2xl bg-gradient-to-br from-dark-50 to-dark-300 border border-choco-800/20 flex items-center justify-center">
+                        <div class="text-center">
+                            <div class="text-7xl sm:text-8xl float-anim mb-3">🍦</div>
+                            <p class="text-choco-200/40 text-sm">Foto Produk</p>
+                        </div>
+                    </div>
+                    <div class="absolute -bottom-4 -right-4 w-24 h-24 bg-choco-400/10 rounded-2xl border border-choco-400/20 flex items-center justify-center">
+                        <div class="text-center">
+                            <p class="text-choco-400 font-bold text-lg">5★</p>
+                            <p class="text-choco-200/40 text-[10px]">Rating</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-choco-800/15 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-choco-400 to-choco-600 flex items-center justify-center text-dark-400 font-extrabold text-xs">H</div>
+                    <span class="font-bold text-choco-100">HALO<span class="text-choco-400">COKO</span></span>
+                </div>
+                <p class="text-choco-200/40 text-xs text-center">© 2025 HALOCOKO. Semua hak dilindungi. Premium Ice Cream untuk Keluarga.</p>
+                <a href="https://wa.me/6289527286569" target="_blank" class="flex items-center gap-2 text-choco-400 text-sm hover:text-choco-300 transition-colors">
+                    <i class="fab fa-whatsapp"></i>
+                    <span>0895-2728-6569</span>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating Cart FAB (Mobile) -->
+    <button id="cartFab" onclick="openCart()" class="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-choco-400 to-choco-500 text-dark-400 shadow-lg shadow-choco-400/30 flex items-center justify-center hover:shadow-xl hover:shadow-choco-400/40 hover:-translate-y-0.5 transition-all hidden">
+        <i class="fas fa-shopping-bag text-lg"></i>
+        <span id="fabCartCount" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center hidden">0</span>
+    </button>
+
+    <!-- Cart Modal Overlay -->
+    <div id="cartOverlay" class="fixed inset-0 z-[60] hidden">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeCart()"></div>
+        <div id="cartPanel" class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-dark-200 border-l border-choco-800/20 flex flex-col">
+            <!-- Cart Header -->
+            <div class="flex items-center justify-between px-5 py-4 border-b border-choco-800/20">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-choco-400/10 flex items-center justify-center">
+                        <i class="fas fa-shopping-bag text-choco-400 text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-choco-50">Keranjang Pesanan</h3>
+                        <p id="cartItemCount" class="text-[11px] text-choco-200/50">0 item</p>
+                    </div>
+                </div>
+                <button onclick="closeCart()" class="w-8 h-8 rounded-lg bg-dark-100 flex items-center justify-center text-choco-200/60 hover:text-choco-100 transition-colors">
+                    <i class="fas fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Cart Items -->
+            <div id="cartItems" class="flex-1 overflow-y-auto px-5 py-4 scrollbar-hide"></div>
+
+            <!-- Cart Empty State -->
+            <div id="cartEmpty" class="flex-1 flex items-center justify-center px-5">
+                <div class="text-center">
+                    <div class="text-5xl mb-3 opacity-30">🛒</div>
+                    <p class="text-choco-200/40 text-sm">Belum ada pesanan</p>
+                    <p class="text-choco-200/25 text-xs mt-1">Pilih es krim favoritmu!</p>
+                </div>
+            </div>
+
+            <!-- Cart Footer -->
+            <div id="cartFooter" class="hidden border-t border-choco-800/20 px-5 py-4 bg-dark-300/50">
+                <div class="space-y-2 mb-4">
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-choco-200/60">Total Item</span>
+                        <span id="cartTotalQty" class="text-choco-100 font-medium">0 pcs</span>
+                    </div>
+                    <div class="h-px bg-choco-800/20"></div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-choco-200 font-medium">Total Bayar</span>
+                        <span id="cartTotalPrice" class="text-choco-300 font-bold text-lg">Rp 0</span>
+                    </div>
+                </div>
+                <button onclick="sendToWhatsApp()" class="w-full py-3.5 bg-gradient-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-400 text-white rounded-xl font-semibold text-sm transition-all hover:shadow-lg hover:shadow-green-500/25 flex items-center justify-center gap-2">
+                    <i class="fab fa-whatsapp text-lg"></i>
+                    Pesan via WhatsApp
+                </button>
+                <button onclick="clearCart()" class="w-full py-2.5 mt-2 text-choco-200/40 hover:text-red-400 text-xs font-medium transition-colors">
+                    <i class="fas fa-trash-can mr-1"></i> Kosongkan Keranjang
+                </button>
+            </div>
+        </div>
     </div>
-  </section>
 
-  <!-- Footer -->
-  <footer class="footer">
-    <p class="footer-heart">
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-      </svg>
-    </p>
-    <p class="footer-quote" data-reveal>"Every love story is beautiful, but ours is my favorite."</p>
-    <p class="footer-text">Ujay & Bunga - Forever Yours</p>
-    <p class="footer-text" style="margin-top: 0.5rem; font-size: 0.7rem; opacity: 0.5;">2024</p>
-  </footer>
+    <script>
+        // ==================== DATA ====================
+        const categories = [
+            { id:'all', name:'Semua', icon:'fa-grip' },
+            { id:'premium', name:'Premium', icon:'fa-crown', tag:'Rp 5.000/pcs' },
+            { id:'deluxe', name:'Deluxe', icon:'fa-gem', tag:'Rp 4.000/pcs' },
+            { id:'classic', name:'Classic', icon:'fa-star', tag:'Rp 3.000/pcs' },
+            { id:'special', name:'Special', icon:'fa-heart', tag:'Rp 2.000/pcs' },
+            { id:'kastiles', name:'KastilEs', icon:'fa-chess-rook', tag:'Rp 2.000/pcs' }
+        ];
 
-  <script>
-    // ===== DATA ALBUM =====
-    const albumData = [
-      { img: "https://z-cdn-media.chatglm.cn/files/2f9db689-5b85-4192-8e97-2e7dca9457fe.jpg?auth_key=1872744681-9b602c85ef3245fca506ef94ddda6d1b-0-a11b83416081a2e8761bebf086365e4e", caption: "i loved u." },
-      { img: "https://z-cdn-media.chatglm.cn/files/745cd94e-0108-467a-91a0-cf7b291c2f04.jpg?auth_key=1872744681-07561e2b530f499d98ad02924360c06f-0-713202260c0059c66a1035554c928809", caption: "Quiet moments" },
-      { img: "https://z-cdn-media.chatglm.cn/files/f4c02917-5add-49fb-8e0d-8079ce3fcbf8.jpg?auth_key=1872744681-3a2b1ef9c65341c9b982091134968c8f-0-bad887736b2dc324db425223fbfde3c6", caption: "Fun times together" },
-      { img: "https://z-cdn-media.chatglm.cn/files/c5126024-5882-40d2-9648-b379e778c053.jpg?auth_key=1872744681-8496300f2b5e42f4a45abbd28cca91f1-0-ee5e50c74f8563d9a242553bd98b68e2", caption: "Soft & cozy vibes" },
-      { img: "https://z-cdn-media.chatglm.cn/files/65932972-5cf6-4c89-8f8b-1a3cb3858c27.jpg?auth_key=1872744681-eb08a3bd1f3e426f804d51fa79b9aaa3-0-b67d20cef192cd15c5c9d5f1988219f5", caption: "Her favorite pose" },
-      { img: "https://z-cdn-media.chatglm.cn/files/2da44f08-3881-47cb-ab3d-d92bd21291ec.jpg?auth_key=1872744681-0658c7cf51d84a998c7959259548fe5c-0-0657ef9f1451f6ac933ab839e164a743", caption: "His vibe" }
-    ];
+        const products = [
+            { id:1,  name:'HaloChoco',             price:158000, category:'premium',  tag:'Rp 5.000/pcs' },
+            { id:2,  name:'HaloCookies',           price:158000, category:'premium',  tag:'Rp 5.000/pcs' },
+            { id:3,  name:'Joycup Coklat',         price:94800,  category:'premium',  tag:'Rp 5.000/pcs' },
 
-    // ===== INITIALIZE VARIABLES =====
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const heartsContainer = document.getElementById('heartsContainer');
-    const albumContainer = document.getElementById('albumContainer');
-    const prevBtn = document.getElementById('prevBtn');
-    const nextBtn = document.getElementById('nextBtn');
-    const currentNumEl = document.getElementById('currentNum');
-    const totalNumEl = document.getElementById('totalNum');
-    const revealElements = document.querySelectorAll('[data-reveal]');
+            { id:4,  name:'23° Choco Cone',        price:143000, category:'deluxe',   tag:'Rp 4.000/pcs' },
+            { id:5,  name:'Fantasy Almond',        price:124800, category:'deluxe',   tag:'Rp 4.000/pcs' },
+            { id:6,  name:'Fantasy Caramel Malt',  price:124800, category:'deluxe',   tag:'Rp 4.000/pcs' },
+            { id:7,  name:'Tiramisu Cookies',      price:124000, category:'deluxe',   tag:'Rp 4.000/pcs' },
 
-    let currentIndex = 0;
-    let cards = [];
-    let isAnimating = false;
+            { id:8,  name:'143 Cup Strawberry',    price:93000,  category:'classic',  tag:'Rp 3.000/pcs' },
+            { id:9,  name:'KaKaKres Cokelat',      price:92800,  category:'classic',  tag:'Rp 3.000/pcs' },
+            { id:10, name:'PisCok Krispi',         price:92800,  category:'classic',  tag:'Rp 3.000/pcs' },
+            { id:11, name:'Tiger Choco',           price:92800,  category:'classic',  tag:'Rp 3.000/pcs' },
+            { id:12, name:'Red Zebra Choco',       price:92800,  category:'classic',  tag:'Rp 3.000/pcs' },
 
-    // ===== RENDER ALBUM CARDS =====
-    function renderAlbum() {
-      albumContainer.innerHTML = '';
-      albumData.forEach((item, idx) => {
-        const card = document.createElement('div');
-        card.className = 'album-card';
-        card.dataset.index = idx;
-        card.innerHTML = `
-          <img src="${item.img}" alt="Photo ${idx + 1}" loading="lazy">
-          <div class="album-card-content">
-            <span class="album-card-caption">${item.caption}</span>
-          </div>
-        `;
-        albumContainer.appendChild(card);
-      });
-      cards = document.querySelectorAll('.album-card');
-      totalNumEl.textContent = albumData.length;
-    }
+            { id:13, name:'SuKoCo Kopi',           price:93000,  category:'special',  tag:'Rp 2.000/pcs' },
+            { id:14, name:'SuTaCo Taro',           price:93000,  category:'special',  tag:'Rp 2.000/pcs' },
+            { id:15, name:'SuMiCo Milo',           price:93000,  category:'special',  tag:'Rp 2.000/pcs' },
+            { id:16, name:'Yogurt Krispi',         price:93000,  category:'special',  tag:'Rp 2.000/pcs' },
 
-    // ===== UPDATE STACK VISUAL =====
-    function updateStack() {
-      cards.forEach((card, idx) => {
-        const relativeIndex = idx - currentIndex;
-        
-        card.classList.remove('swiping-left', 'swiping-right');
-        
-        if (relativeIndex < 0) {
-          card.style.transform = `translateX(-150%) rotate(-20deg)`;
-          card.style.opacity = '0';
-          card.style.zIndex = '0';
-        } else if (relativeIndex === 0) {
-          card.style.transform = `translateY(0) scale(1) rotate(0deg)`;
-          card.style.opacity = '1';
-          card.style.zIndex = '10';
-        } else {
-          const offset = relativeIndex * 18;
-          const scale = Math.max(1 - (relativeIndex * 0.04), 0.8);
-          const opacity = Math.max(1 - (relativeIndex * 0.2), 0.1);
-          const rotation = (relativeIndex % 2 === 0 ? -1 : 1) * relativeIndex;
-          card.style.transform = `translateY(${offset}px) scale(${scale}) rotate(${rotation}deg)`;
-          card.style.opacity = opacity;
-          card.style.zIndex = 10 - relativeIndex;
+            { id:17, name:'KastilEs Yogurt',       price:77500,  category:'kastiles', tag:'Rp 2.000/pcs' },
+            { id:18, name:'KastilEs Cokelat',      price:77500,  category:'kastiles', tag:'Rp 2.000/pcs' },
+            { id:19, name:'KastilEs Semangka Nanas',price:77500, category:'kastiles', tag:'Rp 2.000/pcs' },
+            { id:20, name:'KastilEs Anggur Melon', price:77500,  category:'kastiles', tag:'Rp 2.000/pcs' },
+            { id:21, name:'KastilEs Kopi',         price:77500,  category:'kastiles', tag:'Rp 2.000/pcs' },
+            { id:22, name:'KastilEs Teh',          price:77500,  category:'kastiles', tag:'Rp 2.000/pcs' },
+            { id:23, name:'KastilEs Gula Kelapa',  price:77500,  category:'kastiles', tag:'Rp 2.000/pcs' }
+        ];
+
+        const categoryMeta = {
+            premium:  { emoji:'🏆', label:'Premium',  color:'from-yellow-900/20 to-amber-900/10' },
+            deluxe:   { emoji:'💎', label:'Deluxe',   color:'from-orange-900/20 to-yellow-900/10' },
+            classic:  { emoji:'⭐', label:'Classic',  color:'from-pink-900/20 to-rose-900/10' },
+            special:  { emoji:'💜', label:'Special',  color:'from-purple-900/20 to-violet-900/10' },
+            kastiles: { emoji:'🏰', label:'KastilEs', color:'from-emerald-900/20 to-green-900/10' }
+        };
+
+        // ==================== STATE ====================
+        let cart = {};
+        let activeCategory = 'all';
+
+        // ==================== UTILS ====================
+        function formatRupiah(n) {
+            return 'Rp ' + n.toLocaleString('id-ID');
         }
-      });
-      currentNumEl.textContent = currentIndex + 1;
-    }
 
-    // ===== NAVIGATION =====
-    function nextCard() {
-      if (isAnimating || currentIndex >= albumData.length - 1) return;
-      isAnimating = true;
-      
-      const activeCard = cards[currentIndex];
-      activeCard.classList.add('swiping-left');
-      
-      currentIndex++;
-      setTimeout(() => {
-        updateStack();
-        isAnimating = false;
-      }, 500);
-    }
-
-    function prevCard() {
-      if (isAnimating || currentIndex <= 0) return;
-      isAnimating = true;
-      
-      currentIndex--;
-      const prevCardEl = cards[currentIndex];
-      prevCardEl.classList.add('swiping-right');
-      prevCardEl.style.transform = `translateX(-150%) rotate(-20deg)`;
-      
-      setTimeout(() => {
-        updateStack();
-        isAnimating = false;
-      }, 100);
-    }
-
-    nextBtn.addEventListener('click', nextCard);
-    prevBtn.addEventListener('click', prevCard);
-
-    // Click on card to swipe
-    albumContainer.addEventListener('click', (e) => {
-      const card = e.target.closest('.album-card');
-      if (card && parseInt(card.dataset.index) === currentIndex) {
-        nextCard();
-      }
-    });
-
-    // Keyboard navigation
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextCard();
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevCard();
-    });
-
-    // ===== FLOATING HEARTS =====
-    function createHeart() {
-      if (prefersReducedMotion) return;
-      
-      const heart = document.createElement('div');
-      heart.className = 'heart';
-      const size = Math.random() * 16 + 10;
-      const opacity = Math.random() * 0.4 + 0.2;
-      
-      heart.innerHTML = `
-        <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="rgba(232, 160, 181, ${opacity})">
-          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-        </svg>
-      `;
-      
-      heart.style.left = Math.random() * 100 + '%';
-      heart.style.animationDuration = (Math.random() * 15 + 20) + 's';
-      heart.style.animationDelay = (Math.random() * 5) + 's';
-      
-      heartsContainer.appendChild(heart);
-      setTimeout(() => heart.remove(), 40000);
-    }
-
-    if (!prefersReducedMotion) {
-      for (let i = 0; i < 5; i++) setTimeout(createHeart, i * 2000);
-      setInterval(createHeart, 5000);
-    }
-
-    // ===== SPARKLE CURSOR =====
-    let lastSparkle = 0;
-    document.addEventListener('mousemove', (e) => {
-      if (prefersReducedMotion) return;
-      
-      const now = Date.now();
-      if (now - lastSparkle < 60) return;
-      lastSparkle = now;
-      
-      if (Math.random() > 0.6) {
-        const sparkle = document.createElement('div');
-        sparkle.className = 'sparkle';
-        sparkle.style.left = e.clientX + 'px';
-        sparkle.style.top = e.clientY + 'px';
-        document.body.appendChild(sparkle);
-        setTimeout(() => sparkle.remove(), 600);
-      }
-    });
-
-    // ===== SCROLL REVEAL =====
-    const revealObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
+        function getCartCount() {
+            return Object.values(cart).reduce((s, q) => s + q, 0);
         }
-      });
-    }, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
 
-    revealElements.forEach(el => revealObserver.observe(el));
+        function getCartTotal() {
+            return Object.entries(cart).reduce((s, [id, q]) => {
+                const p = products.find(x => x.id === parseInt(id));
+                return s + (p ? p.price * q : 0);
+            }, 0);
+        }
 
-    // Also observe section titles
-    document.querySelectorAll('.section-tag, .section-title').forEach(el => {
-      revealObserver.observe(el);
-    });
+        // ==================== TOAST ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const icon = type === 'success' ? 'fa-check-circle text-green-400' : 'fa-info-circle text-choco-400';
+            toast.className = 'toast-in pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 bg-dark-100 border border-choco-800/30 rounded-xl shadow-xl shadow-black/30 text-sm';
+            toast.innerHTML = `<i class="fas ${icon} text-xs"></i><span class="text-choco-100">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.remove('toast-in');
+                toast.classList.add('toast-out');
+                setTimeout(() => toast.remove(), 250);
+            }, 2000);
+        }
 
-    // ===== INIT =====
-    renderAlbum();
-    updateStack();
-  </script>
+        // ==================== RENDER TABS ====================
+        function renderTabs() {
+            const container = document.getElementById('categoryTabs');
+            container.innerHTML = categories.map(cat => `
+                <button onclick="filterCategory('${cat.id}')"
+                    class="tab-btn flex-shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl border border-transparent text-sm font-medium text-choco-200/60 hover:text-choco-200 hover:bg-dark-100 ${activeCategory === cat.id ? 'active' : ''}"
+                    data-cat="${cat.id}">
+                    <i class="fas ${cat.icon} text-xs"></i>
+                    <span>${cat.name}</span>
+                    ${cat.tag ? `<span class="hidden sm:inline text-[10px] opacity-50">${cat.tag}</span>` : ''}
+                </button>
+            `).join('');
+        }
+
+        function filterCategory(catId) {
+            activeCategory = catId;
+            renderTabs();
+            renderProducts();
+        }
+
+        // ==================== RENDER PRODUCTS ====================
+        function renderProducts() {
+            const grid = document.getElementById('productGrid');
+            const empty = document.getElementById('emptyState');
+            const filtered = activeCategory === 'all' ? products : products.filter(p => p.category === activeCategory);
+
+            if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                empty.classList.remove('hidden');
+                return;
+            }
+            grid.classList.remove('hidden');
+            empty.classList.add('hidden');
+
+            grid.innerHTML = filtered.map((p, i) => {
+                const meta = categoryMeta[p.category];
+                const qty = cart[p.id] || 0;
+                const isSelected = qty > 0;
+                return `
+                <div id="card-${p.id}" class="product-card bg-dark-100 rounded-2xl overflow-hidden border ${isSelected ? 'border-choco-400/40 ring-1 ring-choco-400/20' : 'border-choco-800/15'} anim-fade-in-up" style="animation-delay:${i * 0.04}s">
+                    <div class="img-placeholder aspect-[4/3] sm:aspect-square flex items-center justify-center relative">
+                        <div class="text-center">
+                            <i class="fas fa-ice-cream text-3xl sm:text-4xl text-choco-600/30"></i>
+                            <p class="text-[10px] text-choco-200/20 mt-2">Foto Produk</p>
+                        </div>
+                        <div class="absolute top-2 left-2 flex items-center gap-1 px-2 py-0.5 rounded-lg bg-dark-400/80 backdrop-blur-sm text-[10px] text-choco-300/70 font-medium">
+                            ${meta.emoji} ${meta.label}
+                        </div>
+                        ${isSelected ? `<div class="absolute top-2 right-2 w-6 h-6 rounded-full bg-choco-400 flex items-center justify-center"><span class="text-dark-400 text-[10px] font-bold">${qty}</span></div>` : ''}
+                    </div>
+                    <div class="p-3 sm:p-4">
+                        <span class="inline-block text-[10px] px-2 py-0.5 rounded-md bg-choco-400/8 text-choco-400/70 font-medium mb-1.5">${p.tag}</span>
+                        <h3 class="font-semibold text-choco-100 text-sm leading-tight mb-1 truncate">${p.name}</h3>
+                        <p class="text-choco-300 font-bold text-sm sm:text-base mb-3">${formatRupiah(p.price)}</p>
+                        <div class="flex items-center justify-center gap-3">
+                            <button onclick="updateQty(${p.id}, -1)" class="qty-btn w-8 h-8 rounded-lg ${qty > 0 ? 'bg-dark-300 text-choco-300 hover:bg-red-500/10 hover:text-red-400' : 'bg-dark-50 text-choco-200/30'} flex items-center justify-center transition-colors">
+                                <i class="fas fa-minus text-[10px]"></i>
+                            </button>
+                            <span id="qty-${p.id}" class="text-choco-100 font-semibold text-sm w-5 text-center">${qty}</span>
+                            <button onclick="updateQty(${p.id}, 1)" class="qty-btn w-8 h-8 rounded-lg bg-choco-400/15 text-choco-300 hover:bg-choco-400/25 flex items-center justify-center transition-colors">
+                                <i class="fas fa-plus text-[10px]"></i>
+                            </button>
+                        </div>
+                        ${qty > 0 ? `<p class="text-center text-[11px] text-choco-400 font-medium mt-2">Sub: ${formatRupiah(p.price * qty)}</p>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // ==================== CART LOGIC ====================
+        function updateQty(id, delta) {
+            const current = cart[id] || 0;
+            const next = Math.max(0, current + delta);
+            if (next === 0) delete cart[id];
+            else cart[id] = next;
+
+            // Update card elements without full re-render for smoother UX
+            const qtyEl = document.getElementById(`qty-${id}`);
+            const cardEl = document.getElementById(`card-${id}`);
+            if (qtyEl) qtyEl.textContent = cart[id] || 0;
+            if (cardEl) {
+                const q = cart[id] || 0;
+                if (q > 0) {
+                    cardEl.classList.add('border-choco-400/40', 'ring-1', 'ring-choco-400/20');
+                    cardEl.classList.remove('border-choco-800/15');
+                } else {
+                    cardEl.classList.remove('border-choco-400/40', 'ring-1', 'ring-choco-400/20');
+                    cardEl.classList.add('border-choco-800/15');
+                }
+            }
+
+            updateCartBadge();
+            // Update subtotal on card
+            renderProducts();
+        }
+
+        function updateCartBadge() {
+            const count = getCartCount();
+            const navBadge = document.getElementById('navCartCount');
+            const fabBadge = document.getElementById('fabCartCount');
+            const fab = document.getElementById('cartFab');
+
+            if (count > 0) {
+                navBadge.classList.remove('hidden');
+                navBadge.textContent = count > 99 ? '99+' : count;
+                fabBadge.classList.remove('hidden');
+                fabBadge.textContent = count > 99 ? '99+' : count;
+                fab.classList.remove('hidden');
+            } else {
+                navBadge.classList.add('hidden');
+                fabBadge.classList.add('hidden');
+                fab.classList.add('hidden');
+            }
+        }
+
+        function clearCart() {
+            cart = {};
+            updateCartBadge();
+            renderProducts();
+            renderCartContent();
+            showToast('Keranjang dikosongkan', 'info');
+        }
+
+        // ==================== CART MODAL ====================
+        function openCart() {
+            const overlay = document.getElementById('cartOverlay');
+            const panel = document.getElementById('cartPanel');
+            overlay.classList.remove('hidden');
+            panel.classList.remove('cart-exit');
+            panel.classList.add('cart-enter');
+            document.body.style.overflow = 'hidden';
+            renderCartContent();
+        }
+
+        function closeCart() {
+            const overlay = document.getElementById('cartOverlay');
+            const panel = document.getElementById('cartPanel');
+            panel.classList.remove('cart-enter');
+            panel.classList.add('cart-exit');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                document.body.style.overflow = '';
+            }, 300);
+        }
+
+        function renderCartContent() {
+            const itemsContainer = document.getElementById('cartItems');
+            const emptyState = document.getElementById('cartEmpty');
+            const footer = document.getElementById('cartFooter');
+            const entries = Object.entries(cart);
+
+            if (entries.length === 0) {
+                itemsContainer.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                footer.classList.add('hidden');
+                return;
+            }
+
+            itemsContainer.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+            footer.classList.remove('hidden');
+
+            // Group by category
+            const grouped = {};
+            entries.forEach(([id, qty]) => {
+                const p = products.find(x => x.id === parseInt(id));
+                if (!p) return;
+                if (!grouped[p.category]) grouped[p.category] = [];
+                grouped[p.category].push({ ...p, qty });
+            });
+
+            let html = '';
+            let totalQty = 0;
+            let totalPrice = 0;
+
+            Object.entries(grouped).forEach(([cat, items]) => {
+                const meta = categoryMeta[cat];
+                html += `<div class="mb-5">
+                    <div class="flex items-center gap-2 mb-2.5">
+                        <span class="text-sm">${meta.emoji}</span>
+                        <span class="text-xs font-semibold text-choco-300 uppercase tracking-wider">${meta.label}</span>
+                        <span class="text-[10px] text-choco-200/30">(${items[0].tag})</span>
+                    </div>`;
+
+                items.forEach(item => {
+                    const sub = item.price * item.qty;
+                    totalQty += item.qty;
+                    totalPrice += sub;
+                    html += `<div class="flex items-center gap-3 p-3 rounded-xl bg-dark-100/60 border border-choco-800/10 mb-2">
+                        <div class="w-10 h-10 rounded-lg bg-dark-50 flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-ice-cream text-choco-600/40 text-sm"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-choco-100 text-sm font-medium truncate">${item.name}</p>
+                            <p class="text-choco-200/40 text-[11px]">${formatRupiah(item.price)} × ${item.qty}</p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <div class="flex items-center gap-1.5 bg-dark-200 rounded-lg px-1 py-0.5">
+                                <button onclick="cartUpdateQty(${item.id},-1)" class="w-6 h-6 rounded-md flex items-center justify-center text-choco-200/50 hover:text-red-400 transition-colors">
+                                    <i class="fas fa-minus text-[9px]"></i>
+                                </button>
+                                <span class="text-choco-100 text-xs font-semibold w-4 text-center">${item.qty}</span>
+                                <button onclick="cartUpdateQty(${item.id},1)" class="w-6 h-6 rounded-md flex items-center justify-center text-choco-200/50 hover:text-choco-400 transition-colors">
+                                    <i class="fas fa-plus text-[9px]"></i>
+                                </button>
+                            </div>
+                            <span class="text-choco-300 text-xs font-semibold w-20 text-right">${formatRupiah(sub)}</span>
+                        </div>
+                    </div>`;
+                });
+                html += '</div>';
+            });
+
+            itemsContainer.innerHTML = html;
+            document.getElementById('cartItemCount').textContent = `${totalQty} item`;
+            document.getElementById('cartTotalQty').textContent = `${totalQty} pcs`;
+            document.getElementById('cartTotalPrice').textContent = formatRupiah(totalPrice);
+        }
+
+        function cartUpdateQty(id, delta) {
+            updateQty(id, delta);
+            renderCartContent();
+        }
+
+        // ==================== WHATSAPP ====================
+        function sendToWhatsApp() {
+            const entries = Object.entries(cart);
+            if (entries.length === 0) return;
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('id-ID', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+            const timeStr = now.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
+
+            let msg = '🍦✨ HALOCOKO - Nota Pemesanan ✨🍦\n';
+            msg += '━━━━━━━━━━━━━━━━━━━━━\n\n';
+            msg += `📅 Tanggal : ${dateStr}\n`;
+            msg += `🕐 Waktu   : ${timeStr} WIB\n\n`;
+            msg += '📋 *Detail Pesanan:*\n\n';
+
+            // Group by category
+            const grouped = {};
+            entries.forEach(([id, qty]) => {
+                const p = products.find(x => x.id === parseInt(id));
+                if (!p) return;
+                if (!grouped[p.category]) grouped[p.category] = [];
+                grouped[p.category].push({ ...p, qty });
+            });
+
+            let itemNum = 1;
+            let totalItems = 0;
+            let totalPrice = 0;
+
+            Object.entries(grouped).forEach(([cat, items]) => {
+                const meta = categoryMeta[cat];
+                msg += `━━━ ${meta.emoji} ${meta.label} (${items[0].tag}) ━━━\n\n`;
+                items.forEach(item => {
+                    const sub = item.price * item.qty;
+                    msg += `${itemNum}. *${item.name}*\n`;
+                    msg += `   @ ${formatRupiah(item.price)} × ${item.qty} pcs\n`;
+                    msg += `   = ${formatRupiah(sub)}\n\n`;
+                    itemNum++;
+                    totalItems += item.qty;
+                    totalPrice += sub;
+                });
+            });
+
+            msg += '━━━━━━━━━━━━━━━━━━━━━\n';
+            msg += `📦 Total Item  : ${totalItems} pcs\n`;
+            msg += `💰 *Total Bayar : ${formatRupiah(totalPrice)}*\n`;
+            msg += '━━━━━━━━━━━━━━━━━━━━━\n\n';
+            msg += 'Mohon konfirmasi pesanan ini ya! 🙏\n';
+            msg += 'Terima kasih telah memilih HALOCOKO! 🍦❤️';
+
+            const url = `https://wa.me/6289527286569?text=${encodeURIComponent(msg)}`;
+            window.open(url, '_blank');
+
+            // Close cart after sending
+            setTimeout(() => closeCart(), 500);
+        }
+
+        // ==================== INIT ====================
+        renderTabs();
+        renderProducts();
+        updateCartBadge();
+
+        // Close modal on Escape
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeCart();
+        });
+    </script>
 </body>
 </html>
